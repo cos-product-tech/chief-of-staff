@@ -147,6 +147,7 @@ button.k:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
 .per .ivr span{font:500 11px/1 var(--mono);color:var(--teal);margin-right:8px}.per .ivr.past,.per .ivr.past span{color:var(--mute)}
 .per .ivr small{color:var(--mute);font-size:12px}
 .dm.iv{background:var(--teal)}.dm.past{background:var(--surface);box-shadow:inset 0 0 0 2px var(--mute)}
+.dh2{display:block;margin-top:6px;font-size:11.5px;color:var(--mute);line-height:1.35}
 .dset{display:flex;gap:8px;align-items:center;margin-top:8px}
 .dset input{flex:1;min-width:0;border:1px solid var(--line);border-radius:7px;padding:5px 7px;font:inherit;font-size:12.5px;background:var(--surface);color:var(--ink);color-scheme:light dark}
 /* controls */
@@ -289,7 +290,8 @@ button.el:hover .bx{filter:brightness(.95)}button.el:hover .lb{color:var(--teal)
 .brief li small{color:var(--mute);font-size:12.5px}
 
 /* sync bar + toast */
-.syncbar{position:fixed;left:calc(50% + 118px);bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:14px;padding:10px 12px 10px 18px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow-lg);z-index:45;font-size:13.5px}
+.syncbar{position:fixed;left:calc(50% + 118px);bottom:20px;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:14px;padding:10px 12px 10px 18px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow-lg);z-index:65;font-size:13.5px;white-space:nowrap}
+body.dro .syncbar{bottom:74px}body.dro .toast{bottom:132px}
 .syncbar small{color:rgba(255,255,255,.65)}
 .toast{position:fixed;left:calc(50% + 118px);bottom:78px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);border-radius:12px;padding:11px 16px;display:flex;gap:14px;opacity:0;pointer-events:none;transition:all .25s;z-index:70;font-size:13.5px;box-shadow:var(--shadow-lg)}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -583,13 +585,14 @@ function vBrief(){
 /* ---------- Drawer ---------- */
 function drawer(){
   const d=$('dr'),x=openId&&byId(openId);
+  document.body.classList.toggle('dro',!!(x&&isOpen(x)));
   if(!x||!isOpen(x)){d.classList.remove('on');$('scrim').classList.remove('on');d.setAttribute('aria-hidden','true');return}
   const on=top5.includes(x.id),p=PRI[x.focus];
   const parts=(x.d||'').split(/(?=<b>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d)/).map(s=>s.trim()).filter(Boolean);
   const dated=parts.filter(s=>/^<b>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/.test(s)).reverse(),bg=parts.filter(s=>!/^<b>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/.test(s));
   d.innerHTML='<div class="drh"><div class="top">'+(p?'<span class="tg"><span class="dot '+p[1]+'" style="display:inline-block;margin-right:6px"></span>'+p[0]+' · '+p[2]+'</span>':'')+'<span class="tg '+(mine(x)?'ok':'who')+'">'+(x.hold?'On hold':mine(x)?'My move':x.on?'Waiting on '+esc(x.on):'Watching')+'</span>'+(x.due?'<span class="tg '+dueCls(x.due)+'">Due '+dueTxt(x.due)+'</span>':'')+'<button class="ib drx" data-close aria-label="Close"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div><h2>'+x.title+'</h2></div>'+
   '<div class="drb"><h4>Where it stands</h4><div class="nowb">'+(x.tk||x.title)+'</div>'+
-  '<h4>Details</h4><div class="mg"><div><span>Next with</span><b>'+(x.on?esc(x.on):'Me')+'</b></div><div><span>Due</span><b>'+(x.due?fmtL(x.due):'No date yet')+'</b><label class="dset"><input type="date" id="duei" value="'+(x.due||'')+'" aria-label="Set due date"><button class="lk" data-dueset>'+(x.due?'Change':'Set date')+'</button></label></div><div><span>Status</span><b>'+(x.chip||'—')+'</b></div><div><span>Last sweep change</span><b>'+(x.auto?stamp(x.auto):'—')+'</b></div></div>'+
+  '<h4>Details</h4><div class="mg"><div><span>Next with</span><b>'+(x.on?esc(x.on):'Me')+'</b></div><div><span>Due</span><b>'+(x.due?fmtL(x.due):'No date yet')+'</b><label class="dset"><input type="date" id="duei" value="'+(x.due||'')+'" aria-label="Set due date"></label><small class="dh2">'+(dueOv[x.id]?'Changed here. Send it with Copy for Claude, at the bottom of the page.':'Pick a date to '+(x.due?'change it':'place this on the roadmap')+'.')+'</small></div><div><span>Status</span><b>'+(x.chip||'—')+'</b></div><div><span>Last sweep change</span><b>'+(x.auto?stamp(x.auto):'—')+'</b></div></div>'+
   (dated.length?'<h4>History, newest first</h4><ul class="hist">'+dated.map(s=>'<li>'+s+'</li>').join('')+'</ul>':'')+
   (bg.length?'<h4>Background</h4><div style="font-size:13.5px;color:var(--ink2);overflow-wrap:anywhere">'+bg.join(' ')+'</div>':'')+
   '<h4>Feedback for Claude</h4>'+(fb[x.id]?'<ul class="fbp">'+fb[x.id].map((e,k)=>'<li><small>'+stamp(e.at)+'</small>'+esc(e.text)+'<br><button data-fbdel="'+k+'">Remove</button></li>').join('')+'</ul>':'')+'<textarea id="fbt" rows="3" placeholder="What’s wrong, missing, or should change? For example: wrong owner, it’s Tony; due date moved to Dec 4."></textarea><div class="fba"><span>⌘ Enter to save</span><button class="btn g" data-fbsave>Save feedback</button></div></div>'+
@@ -661,6 +664,7 @@ document.addEventListener('click',e=>{
 function search(){const q=$('q').value.trim().toLowerCase(),r=$('res');if(!q){r.classList.add('hide');return}
   const m=live().filter(x=>strip((x.tk||'')+' '+x.title+' '+(x.chip||'')+' '+(x.on||'')+' '+(x.d||'')).toLowerCase().includes(q)).slice(0,8);
   r.innerHTML=m.length?m.map((x,i)=>'<button type="button" data-id="'+x.id+'"'+(i===0?' class="sel"':'')+'><b>'+esc(lead(x))+'</b><span>'+num(x)+' · '+(PRI[x.focus]?PRI[x.focus][2]:'')+(x.on?' · waiting on '+esc(x.on):'')+'</span></button>').join(''):'<button type="button" disabled><span>No open item matches.</span></button>';r.classList.remove('hide')}
+document.addEventListener('change',e=>{if(e.target.id==='duei'&&e.target.value)setDue()});
 $('q').addEventListener('input',search);$('q').addEventListener('focus',search);
 document.addEventListener('keydown',e=>{
   const inF=/INPUT|TEXTAREA/.test(document.activeElement.tagName);
